@@ -1,0 +1,36 @@
+name: Test Maven Settings
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  test_maven_settings:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup Java
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '11'
+    - name: Test Maven Settings Secret
+      run: |
+        echo "=== Testing SETTINGS secret ==="
+        if [ -z "${{ secrets.SETTINGS }}" ]; then
+          echo "❌ SETTINGS secret is empty or not set"
+          exit 1
+        fi
+        echo "✅ SETTINGS secret has content"
+        
+        echo "=== Writing settings.xml ==="
+        echo "${{ secrets.SETTINGS }}" > settings.xml
+        
+        echo "=== Checking file size ==="
+        ls -la settings.xml
+        
+        echo "=== Checking XML validity ==="
+        xmllint --noout settings.xml && echo "✅ XML is valid" || echo "❌ XML is invalid"
+        
+        echo "=== Testing Maven with settings ==="
+        mvn help:effective-settings -s settings.xml
