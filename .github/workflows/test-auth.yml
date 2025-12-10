@@ -11,10 +11,12 @@ jobs:
       image: google/cloud-sdk:slim
     steps:
     - uses: actions/checkout@v4
-    - name: Test GitHub-style approach
+    - name: Test here-document approach
       run: |
-        echo "Testing GitHub-style approach..."
-        echo "$SERVICE_ACC" > /tmp/service-account-key.json
+        echo "Testing here-document approach..."
+        cat << 'EOF' > /tmp/service-account-key.json
+        ${{ vars.SERVICE_ACC }}
+        EOF
         echo "=== Raw variable content ==="
         cat /tmp/service-account-key.json
         echo ""
@@ -22,5 +24,3 @@ jobs:
         python3 -c "import json; json.load(open('/tmp/service-account-key.json'))" && echo "✅ JSON is valid" || echo "❌ JSON is invalid"
         echo "=== Testing gcloud auth ==="
         gcloud auth activate-service-account --key-file=/tmp/service-account-key.json || echo "Auth failed but that's expected with fake data"
-      env:
-        SERVICE_ACC: ${{ vars.SERVICE_ACC }}
